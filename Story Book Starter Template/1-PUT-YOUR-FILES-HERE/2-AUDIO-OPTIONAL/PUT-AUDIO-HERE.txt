@@ -1,6 +1,0 @@
-Put optional music or audio files in this folder.
-
-Recommended name:
-- audio-1.mp3
-
-If you do not have audio, you can leave this folder alone.
