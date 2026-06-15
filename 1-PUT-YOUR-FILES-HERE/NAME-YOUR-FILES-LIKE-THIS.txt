@@ -1,0 +1,15 @@
+Put your real files into this folder before opening the pack in OpenCode.
+
+Photos:
+- photo-1.jpg
+- photo-2.jpg
+- photo-3.jpg
+- photo-4.jpg
+
+Audio (optional):
+- audio-1.mp3
+
+Why this helps:
+- OpenCode can understand the order more easily.
+- The agent can use photo-1 first, then photo-2, then photo-3.
+- You do not need complicated file names.

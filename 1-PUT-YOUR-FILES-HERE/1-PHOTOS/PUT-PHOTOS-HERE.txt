@@ -1,0 +1,8 @@
+Put your real photo files in this folder.
+
+Rename them like this:
+- photo-1.jpg
+- photo-2.jpg
+- photo-3.jpg
+
+Use number order to control the story order.

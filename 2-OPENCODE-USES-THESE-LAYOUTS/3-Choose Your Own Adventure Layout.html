@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose-Your-Own Story Template</title>
+  <style>
+    :root {
+      --paper: #f3eadf;
+      --paper-dark: #e4d6c5;
+      --ink: #171515;
+      --ink-soft: #4c4136;
+      --green: #2d6d43;
+      --green-soft: #40684f;
+      --gold: #b89561;
+      --red: #a53a2a;
+      --display-serif: "Baskerville", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+      --reading-serif: Georgia, "Times New Roman", "Palatino Linotype", "Book Antiqua", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: clamp(14px, 1.8vw, 18px); }
+
+    body {
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--reading-serif);
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.045;
+      z-index: 1000;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+    }
+
+    .container {
+      max-width: clamp(320px, 86vw, 760px);
+      margin: 0 auto;
+      padding: clamp(18px, 3vw, 34px);
+    }
+
+    .wave-border {
+      height: clamp(6px, 1vw, 10px);
+      margin: clamp(14px, 2vw, 22px) 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent 8px,
+        var(--gold) 8px,
+        var(--gold) 10px,
+        transparent 10px,
+        transparent 20px
+      );
+      opacity: 0.58;
+    }
+
+    .ornament {
+      text-align: center;
+      color: var(--gold);
+      letter-spacing: 0.32em;
+      font-size: clamp(16px, 2vw, 22px);
+    }
+
+    .title-screen,
+    .instructions-page,
+    .scene {
+      animation: fadeSlideIn 0.5s ease both;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .title-screen {
+      text-align: center;
+      padding: clamp(24px, 5vw, 54px) 0;
+      position: relative;
+    }
+
+    .title-screen h1,
+    .instructions-page h2,
+    .scene-title {
+      font-family: var(--display-serif);
+    }
+
+    .title-screen h1 {
+      font-size: clamp(34px, 5vw, 60px);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .title-subtitle {
+      font-style: italic;
+      color: var(--ink-soft);
+      font-size: clamp(18px, 2vw, 24px);
+      max-width: 28ch;
+      margin: 0 auto 22px;
+    }
+
+    .title-art {
+      width: 100%;
+      margin: 0 auto 22px;
+      border: 1px solid rgba(23, 21, 21, 0.1);
+      background: var(--paper-dark);
+      padding: 10px;
+    }
+
+    .title-art img,
+    .scene-image img {
+      display: block;
+      width: 100%;
+      object-fit: cover;
+      background: #d8cbb7;
+    }
+
+    .title-art img {
+      min-height: clamp(240px, 38vw, 380px);
+    }
+
+    .endings-collection {
+      max-width: 420px;
+      margin: 0 auto 18px;
+    }
+
+    .endings-collection h3 {
+      font-family: var(--display-serif);
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--green-soft);
+      margin-bottom: 10px;
+    }
+
+    .ending-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      color: var(--ink-soft);
+      opacity: 0.4;
+      transition: opacity 0.25s ease, color 0.25s ease;
+    }
+
+    .ending-slot.discovered {
+      opacity: 1;
+      color: var(--ink);
+    }
+
+    .seal-mini {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--red);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .ending-slot.discovered .seal-mini { opacity: 1; }
+
+    .choice-btn,
+    .restart-btn {
+      width: 100%;
+      display: block;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      padding: clamp(12px, 1.8vw, 16px) clamp(18px, 2vw, 24px);
+      font: inherit;
+      font-size: clamp(18px, 1.8vw, 22px);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      line-height: 1.45;
+    }
+
+    .choice-btn::before,
+    .restart-btn::before {
+      content: "\203A";
+      position: absolute;
+      top: 50%;
+      right: 18px;
+      transform: translateY(-50%);
+      font-size: 26px;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .choice-btn:hover,
+    .restart-btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .choice-btn:hover::before,
+    .restart-btn:hover::before {
+      opacity: 1;
+      transform: translateY(-50%) translateX(2px);
+    }
+
+    .instructions-page,
+    #scene-display {
+      margin-top: 16px;
+    }
+
+    .hidden { display: none; }
+
+    .instructions-page h2 {
+      font-size: clamp(30px, 4vw, 44px);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .instructions-subtitle {
+      text-align: center;
+      color: var(--green-soft);
+      font-family: var(--reading-serif);
+      font-size: clamp(16px, 1.8vw, 20px);
+      margin-bottom: 16px;
+    }
+
+    .context-block,
+    .how-to-play,
+    .template-note {
+      border: 1px solid rgba(23, 21, 21, 0.12);
+      background: rgba(255, 255, 255, 0.26);
+      padding: clamp(16px, 2vw, 22px);
+      margin-bottom: 16px;
+    }
+
+    .context-block p,
+    .how-to-play li,
+    .template-note {
+      font-size: clamp(18px, 1.8vw, 22px);
+      color: var(--ink-soft);
+    }
+
+    .context-block p + p { margin-top: 12px; }
+
+    .how-to-play h3 {
+      font-family: var(--display-serif);
+      font-size: clamp(22px, 2.4vw, 30px);
+      margin-bottom: 10px;
+    }
+
+    .how-to-play ol {
+      padding-left: 22px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .progress-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .progress-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+    }
+
+    .progress-dot.visited { background: var(--green-soft); border-color: var(--green-soft); }
+    .progress-dot.current { background: var(--red); border-color: var(--red); }
+
+    .scene-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .scene-label {
+      color: var(--green-soft);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .scene-title {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .scene-image {
+      border: 1px solid rgba(23, 21, 21, 0.12);
+      background: var(--paper-dark);
+      padding: 10px;
+      margin-bottom: 18px;
+    }
+
+    .scene-image img {
+      min-height: clamp(220px, 36vw, 360px);
+    }
+
+    .scene-prose {
+      font-size: clamp(20px, 1.8vw, 24px);
+      text-align: justify;
+      margin-bottom: 14px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .scene-note {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(23, 21, 21, 0.14);
+      color: var(--ink-soft);
+      font-size: clamp(17px, 1.6vw, 20px);
+    }
+  </style>
+</head>
+<body>
+  <script>
+    // Typography roles:
+    // - Game / scene titles: large display serif for mood and clarity
+    // - Scene prose: readable serif paragraphs, usually 2 short blocks
+    // - Choice buttons: short action phrases in sentence case
+    // - Notes: smaller guidance text for what each slot is doing
+    var GAME_DATA = {
+      title: "Game Title · 4-10 words",
+      subtitle: "Premise / hook · 1 sentence. Example: One small decision changes everything.",
+      coverImage: "sample-assets/sample-campus-morning.png",
+      intro: [
+        "Opening note · 2-3 sentences. Set the world, the time, and the main tension before the player begins.",
+        "Example: A storm is coming, a secret is hidden, or one ordinary day is about to split into several possible stories."
+      ],
+      howToPlay: [
+        "Scene titles use large serif display text and work best at 3-8 words.",
+        "Scene prose should stay playable: 2 short paragraphs per scene is usually enough.",
+        "Choice buttons work best with 3-10 word action phrases that clearly change what happens next.",
+        "Ending titles should name a mood or outcome rather than explain everything."
+      ],
+      startScene: "gate",
+      scenes: {
+        gate: {
+          label: "Scene 1 · Opening",
+          title: "Scene Title · 3-8 words",
+          image: "sample-assets/sample-campus-morning.png",
+          prose: [
+            "Scene text paragraph 1 · 2-4 sentences. Introduce the setting, the player, and the decision that starts the story.",
+            "Scene text paragraph 2 · Add pressure, emotion, or a detail that makes the choice feel meaningful."
+          ],
+          choices: [
+            { text: "Choice 1 · short action phrase", target: "assembly" },
+            { text: "Choice 2 · short action phrase", target: "detour" }
+          ],
+          note: "Scene note · use this smaller text to explain the purpose of the moment or remind the agent what the scene is doing."
+        },
+        assembly: {
+          label: "Scene 2 · Branch A",
+          title: "Branch Title · focused route",
+          image: "sample-assets/sample-courtyard-evening.png",
+          prose: [
+            "Branch text paragraph 1 · show what happens if the player chooses the more direct, careful, or official path.",
+            "Branch text paragraph 2 · prepare the next split by showing what the player might gain or lose."
+          ],
+          choices: [
+            { text: "Choice 3 · continue the careful route", target: "classroom" },
+            { text: "Choice 4 · switch to a more social route", target: "lunch" }
+          ],
+          note: "Type guide · scene titles are large serif, scene prose is readable serif, buttons should stay shorter than the paragraphs."
+        },
+        detour: {
+          label: "Scene 2 · Branch B",
+          title: "Branch Title · unexpected route",
+          image: "sample-assets/sample-display-wall.png",
+          prose: [
+            "Branch text paragraph 1 · show what happens if the player chooses curiosity, risk, or delay.",
+            "Branch text paragraph 2 · use the second paragraph to shift the mood or reveal a new detail."
+          ],
+          choices: [
+            { text: "Choice 5 · protect the calmer route", target: "classroom" },
+            { text: "Choice 6 · turn toward energy or noise", target: "lunch" }
+          ],
+          note: "Scene note · a second branch should feel different in mood, not just in wording."
+        },
+        classroom: {
+          label: "Scene 3 · Midpoint",
+          title: "Midpoint Title · second split",
+          image: "sample-assets/sample-shared-space.png",
+          prose: [
+            "Midpoint paragraph 1 · show the new situation after the first branch resolves.",
+            "Midpoint paragraph 2 · set up two fresh options so the story still feels interactive."
+          ],
+          choices: [
+            { text: "Choice 7 · louder option", target: "club" },
+            { text: "Choice 8 · quieter option", target: "library" }
+          ],
+          note: "Scene note · this is a good place to raise stakes or reveal what the player now cares about."
+        },
+        lunch: {
+          label: "Scene 3 · Alternate midpoint",
+          title: "Midpoint Title · louder route",
+          image: "sample-assets/sample-shared-space.png",
+          prose: [
+            "Alternate midpoint paragraph 1 · show how the social, risky, or fast-moving branch feels different.",
+            "Alternate midpoint paragraph 2 · offer one choice that continues the energy and one that changes direction."
+          ],
+          choices: [
+            { text: "Choice 9 · continue with momentum", target: "club" },
+            { text: "Choice 10 · pull away and reset", target: "library" }
+          ],
+          note: "Type guide · choice buttons work best when the text starts with a verb."
+        },
+        club: {
+          label: "Scene 4 · Toward Ending A or B",
+          title: "Late Scene Title · active ending path",
+          image: "sample-assets/sample-student-activity.png",
+          prose: [
+            "Late-scene paragraph 1 · move the player toward an ending by focusing on action, teamwork, or pressure.",
+            "Late-scene paragraph 2 · make the final decision feel like a mood choice as much as a plot choice."
+          ],
+          choices: [
+            { text: "Choice 11 · finish with energy", target: "ending-energy" },
+            { text: "Choice 12 · finish with duty", target: "ending-duty" }
+          ],
+          note: "Scene note · late scenes should feel more decisive than opening scenes."
+        },
+        library: {
+          label: "Scene 4 · Toward Ending C or D",
+          title: "Late Scene Title · quiet ending path",
+          image: "sample-assets/sample-heritage-corridor.png",
+          prose: [
+            "Late-scene paragraph 1 · shift the story toward reflection, discovery, or creative thinking.",
+            "Late-scene paragraph 2 · prepare the final choice with a calm but meaningful tone."
+          ],
+          choices: [
+            { text: "Choice 13 · finish with reflection", target: "ending-reflective" },
+            { text: "Choice 14 · finish with creation", target: "ending-creative" }
+          ],
+          note: "Type guide · ending routes work best when they are emotionally distinct from each other."
+        },
+        "ending-energy": {
+          label: "Ending A",
+          title: "Ending Title · energetic result",
+          image: "sample-assets/sample-student-activity.png",
+          prose: [
+            "Ending paragraph 1 · describe the final mood, lesson, or result in 1-2 sentences.",
+            "Ending paragraph 2 · leave the player with one clear emotional aftertaste."
+          ],
+          choices: [],
+          endingKey: "energy",
+          note: "Ending note · use a short label to name what this ending means."
+        },
+        "ending-duty": {
+          label: "Ending B",
+          title: "Ending Title · dutiful result",
+          image: "sample-assets/sample-campus-morning.png",
+          prose: [
+            "Ending paragraph 1 · describe a second possible result with a different emotional colour.",
+            "Ending paragraph 2 · keep the final wording clean, short, and memorable."
+          ],
+          choices: [],
+          endingKey: "duty",
+          note: "Ending note · name the outcome in 2-5 words if possible."
+        },
+        "ending-reflective": {
+          label: "Ending C",
+          title: "Ending Title · reflective result",
+          image: "sample-assets/sample-heritage-corridor.png",
+          prose: [
+            "Ending paragraph 1 · this version can be quieter, slower, or more thoughtful than the others.",
+            "Ending paragraph 2 · let the player feel the story closing rather than just stopping."
+          ],
+          choices: [],
+          endingKey: "reflective",
+          note: "Ending note · contrast this ending clearly with the more active ones."
+        },
+        "ending-creative": {
+          label: "Ending D",
+          title: "Ending Title · creative result",
+          image: "sample-assets/sample-display-wall.png",
+          prose: [
+            "Ending paragraph 1 · this version can point toward invention, change, or a new idea forming.",
+            "Ending paragraph 2 · a final image, line, or emotion usually works better than a long explanation."
+          ],
+          choices: [],
+          endingKey: "creative",
+          note: "Ending note · make this ending feel recognisably different from the other three."
+        }
+      }
+    };
+  </script>
+
+  <main class="container">
+    <div id="title-screen" class="title-screen">
+      <div class="ornament">&#8752; &#8753;</div>
+      <h1 id="gameTitle"></h1>
+      <p class="title-subtitle" id="gameSubtitle"></p>
+      <div class="wave-border"></div>
+      <div class="title-art"><img id="coverImage" alt="Template cover illustration"></div>
+      <div class="endings-collection">
+        <h3>Endings Discovered</h3>
+        <div class="ending-slot" data-ending="energy"><span class="seal-mini"></span><span>1. Ending Slot · energetic result</span></div>
+        <div class="ending-slot" data-ending="duty"><span class="seal-mini"></span><span>2. Ending Slot · dutiful result</span></div>
+        <div class="ending-slot" data-ending="reflective"><span class="seal-mini"></span><span>3. Ending Slot · reflective result</span></div>
+        <div class="ending-slot" data-ending="creative"><span class="seal-mini"></span><span>4. Ending Slot · creative result</span></div>
+      </div>
+      <button class="choice-btn" id="beginBtn" style="max-width: 360px; margin: 0 auto; text-align: center;">Open the Template</button>
+      <div class="ornament" style="margin-top: 18px;">&#8752; &#8753;</div>
+    </div>
+
+    <div id="instructions-page" class="instructions-page hidden">
+      <div class="ornament">&#8752; &#8753;</div>
+      <h2>Before You Begin</h2>
+      <div class="instructions-subtitle">How to fill each slot in the branching story</div>
+      <div class="wave-border"></div>
+      <div class="context-block" id="introHost"></div>
+      <div class="how-to-play">
+        <h3>How This Story Works</h3>
+        <ol id="howToPlay"></ol>
+      </div>
+      <div class="template-note">
+        Text hierarchy guide: use large serif titles for scenes and endings, readable serif paragraphs for prose, and short verb-led buttons for choices.
+      </div>
+      <div class="wave-border"></div>
+      <button class="choice-btn" id="startBtn" style="max-width: 420px; margin: 0 auto; text-align: center;">I understand — open Scene 1</button>
+      <div class="ornament" style="margin-top: 18px;">&#8752; &#8753;</div>
+    </div>
+
+    <div id="scene-display" class="hidden">
+      <div class="progress-bar" id="progressBar"></div>
+      <div id="sceneContent"></div>
+    </div>
+  </main>
+
+  <script>
+    var game = GAME_DATA;
+    var currentSceneId = game.startScene;
+    var visited = [];
+    var discoveredEndings = {};
+
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    function showTitle() {
+      byId("title-screen").classList.remove("hidden");
+      byId("instructions-page").classList.add("hidden");
+      byId("scene-display").classList.add("hidden");
+    }
+
+    function showInstructions() {
+      byId("title-screen").classList.add("hidden");
+      byId("instructions-page").classList.remove("hidden");
+      byId("scene-display").classList.add("hidden");
+    }
+
+    function showGame() {
+      byId("title-screen").classList.add("hidden");
+      byId("instructions-page").classList.add("hidden");
+      byId("scene-display").classList.remove("hidden");
+    }
+
+    function renderIntro() {
+      byId("gameTitle").textContent = game.title;
+      byId("gameSubtitle").textContent = game.subtitle;
+      byId("coverImage").src = game.coverImage;
+
+      var introHost = byId("introHost");
+      for (var i = 0; i < game.intro.length; i += 1) {
+        var p = document.createElement("p");
+        p.textContent = game.intro[i];
+        introHost.appendChild(p);
+      }
+
+      var list = byId("howToPlay");
+      for (var j = 0; j < game.howToPlay.length; j += 1) {
+        var li = document.createElement("li");
+        li.textContent = game.howToPlay[j];
+        list.appendChild(li);
+      }
+    }
+
+    function renderProgress() {
+      var bar = byId("progressBar");
+      bar.innerHTML = "";
+      for (var i = 0; i < visited.length; i += 1) {
+        var dot = document.createElement("div");
+        dot.className = "progress-dot visited";
+        bar.appendChild(dot);
+      }
+
+      var current = document.createElement("div");
+      current.className = "progress-dot current";
+      bar.appendChild(current);
+    }
+
+    function makeChoice(target) {
+      return function () {
+        visited.push(currentSceneId);
+        currentSceneId = target;
+        renderScene();
+      };
+    }
+
+    function markEnding(endingKey) {
+      if (!endingKey) return;
+      discoveredEndings[endingKey] = true;
+      var slot = document.querySelector("[data-ending='" + endingKey + "']");
+      if (slot) slot.classList.add("discovered");
+    }
+
+    function restartStory() {
+      currentSceneId = game.startScene;
+      visited = [];
+      renderScene();
+    }
+
+    function renderScene() {
+      showGame();
+      renderProgress();
+
+      var scene = game.scenes[currentSceneId];
+      var host = byId("sceneContent");
+      var html =
+        "<article class='scene'>" +
+          "<div class='scene-header'>" +
+            "<div class='scene-label'>" + scene.label + "</div>" +
+            "<h2 class='scene-title'>" + scene.title + "</h2>" +
+          "</div>" +
+          "<div class='scene-image'><img src='" + scene.image + "' alt='" + scene.title + "'></div>";
+
+      for (var i = 0; i < scene.prose.length; i += 1) {
+        html += "<p class='scene-prose'>" + scene.prose[i] + "</p>";
+      }
+
+      html += "<div class='choices' id='choicesHost'></div>";
+      html += "<div class='scene-note'>" + scene.note + "</div>";
+      html += "</article>";
+      host.innerHTML = html;
+
+      var choicesHost = byId("choicesHost");
+
+      if (scene.endingKey) {
+        markEnding(scene.endingKey);
+      }
+
+      if (!scene.choices.length) {
+        var restart = document.createElement("button");
+        restart.className = "restart-btn";
+        restart.textContent = "Return to the start of the day.";
+        restart.onclick = restartStory;
+        choicesHost.appendChild(restart);
+        return;
+      }
+
+      for (var j = 0; j < scene.choices.length; j += 1) {
+        var btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = scene.choices[j].text;
+        btn.onclick = makeChoice(scene.choices[j].target);
+        choicesHost.appendChild(btn);
+      }
+    }
+
+    byId("beginBtn").onclick = showInstructions;
+    byId("startBtn").onclick = function () {
+      currentSceneId = game.startScene;
+      visited = [];
+      renderScene();
+    };
+
+    renderIntro();
+    showTitle();
+  </script>
+</body>
+</html>
